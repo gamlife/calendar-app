@@ -1,0 +1,7 @@
+services:
+  calendar:
+    build: .
+    container_name: calendar-app
+    restart: unless-stopped
+    ports:
+      - "3500:80"

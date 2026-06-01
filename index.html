@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>📅 Javis Calendar</title>
+  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.css" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-2: #1e293b;
+      --fg: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; height: 100%; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue",
+        "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      padding: 18px 28px;
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border-bottom: 1px solid #334155;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+    header h1 .badge {
+      font-size: 12px;
+      padding: 3px 10px;
+      margin-left: 10px;
+      background: var(--accent);
+      color: white;
+      border-radius: 12px;
+      vertical-align: middle;
+    }
+    .meta {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    #calendar {
+      flex: 1;
+      padding: 20px 28px;
+      background: var(--bg);
+    }
+    /* FullCalendar dark mode tweaks */
+    .fc {
+      --fc-border-color: #334155;
+      --fc-page-bg-color: var(--bg);
+      --fc-neutral-bg-color: var(--bg-2);
+      --fc-neutral-text-color: var(--fg);
+      --fc-list-event-hover-bg-color: var(--bg-2);
+      color: var(--fg);
+    }
+    .fc .fc-toolbar-title {
+      color: var(--fg);
+      font-weight: 600;
+    }
+    .fc .fc-button {
+      background: var(--bg-2);
+      border: 1px solid #334155;
+      color: var(--fg);
+      text-transform: capitalize;
+      box-shadow: none;
+    }
+    .fc .fc-button:hover { background: #334155; }
+    .fc .fc-button-primary:not(:disabled).fc-button-active,
+    .fc .fc-button-primary:not(:disabled):active {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .fc .fc-col-header-cell-cushion,
+    .fc .fc-daygrid-day-number {
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .fc .fc-event {
+      border: none;
+      padding: 2px 4px;
+      cursor: pointer;
+    }
+    .fc-event-title { font-weight: 500; }
+    footer {
+      padding: 10px 28px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      border-top: 1px solid #334155;
+      background: var(--bg-2);
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📅 Javis Calendar <span class="badge">v1.0</span></h1>
+    <div class="meta" id="meta">载入中…</div>
+  </header>
+  <div id="calendar"></div>
+  <footer>
+    Powered by <a href="https://fullcalendar.io" target="_blank">FullCalendar</a> ·
+    数据来源 <code>events.json</code> · 部署于 Coolify
+  </footer>
+  <script>
+    const calendarEl = document.getElementById('calendar');
+    const metaEl = document.getElementById('meta');
+    const now = new Date();
+    metaEl.textContent = `今天 · ${now.toLocaleDateString('zh-CN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}`;
+
+    const calendar = new FullCalendar.Calendar(calendarEl, {
+      initialView: 'dayGridMonth',
+      locale: 'zh-cn',
+      firstDay: 1,
+      buttonText: {
+        today: '今天',
+        month: '月',
+        week: '周',
+        day: '日',
+        list: '列表'
+      },
+      headerToolbar: {
+        left: 'prev,next today',
+        center: 'title',
+        right: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek'
+      },
+      navLinks: true,
+      nowIndicator: true,
+      editable: false,
+      selectable: false,
+      height: '100%',
+      events: 'events.json',
+      eventClick(info) {
+        const desc = info.event.extendedProps.description;
+        const when = info.event.start.toLocaleString('zh-CN');
+        if (desc) {
+          alert(`📌 ${info.event.title}\n🕐 ${when}\n\n${desc}`);
+        } else {
+          alert(`📌 ${info.event.title}\n🕐 ${when}`);
+        }
+      },
+      eventDidMount(info) {
+        info.el.title = info.event.title +
+          (info.event.extendedProps.description ? '\n' + info.event.extendedProps.description : '');
+      }
+    });
+    calendar.render();
+  </script>
+</body>
+</html>
